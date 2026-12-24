@@ -42,10 +42,10 @@ const C={Movies:["🎬","#ff8fa3"],Art:["🎨","#c9a7ff"],History:["🏛️","#f
 Geography:["🌍","#8ce99a"],Science:["🔬","#66d9e8"],Music:["🎵","#ffa8e2"],Books:["📚","#ffc078"],Food:["🍎","#ff9b85"],Nature:["🦉","#c0eb75"],Sports:["🏅","#b197fc"],General:["💡","#ffe8a1"]};
 const LV={E:"Easy",M:"Medium",H:"Hard"},COL=["#ffe066","#a5d8ff","#b2f2bb","#fcc2d7"];
 const $=i=>document.getElementById(i);
-let picked=new Set(),level="E",deck=[],streak=0,best=0;
+let picked=new Set(),level="",deck=[],streak=0,best=0;
 let dist=[0,0,0,0,0],run=0;
-try{const s=JSON.parse(localStorage.getItem("trivia"))||{};picked=new Set((s.p||[]).filter(n=>C[n]));if(LV[s.l])level=s.l;if(Array.isArray(s.d)&&s.d.length===5)dist=s.d;run=+s.r||0;best=+s.b||0}catch(e){}
-function save(){try{localStorage.setItem("trivia",JSON.stringify({p:[...picked],l:level,d:dist,r:run,b:best}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem("trivia"))||{};if(Array.isArray(s.d)&&s.d.length===5)dist=s.d;run=+s.r||0;best=+s.b||0}catch(e){}
+function save(){try{localStorage.setItem("trivia",JSON.stringify({d:dist,r:run,b:best}))}catch(e){}}
 function mix(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function el(tag,cls,text){const e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
 function record(){if(run){dist[run<3?1:run<6?2:run<10?3:4]++;run=0;save()}}
@@ -78,16 +78,16 @@ async function fetchMore(){
  }}
 function refill(){if(!busy)busy=fetchMore().finally(()=>busy=null);return busy}
 function home(){
- game++;record();chart();
+ game++;record();chart();picked.clear();level="";
  ["fav","more","levels"].forEach(i=>$(i).innerHTML="");
  Object.entries(C).forEach(([name,[icon,color]],i)=>{const b=el("button","tile",name);b.prepend(el("span","",icon));b.style.setProperty("--c",color);
   b.setAttribute("aria-pressed",picked.has(name));
   b.onclick=()=>{picked.has(name)?picked.delete(name):picked.add(name);b.setAttribute("aria-pressed",picked.has(name));ready();save()};
   $(i<4?"fav":"more").appendChild(b)});
  Object.entries(LV).forEach(([k,name])=>{const b=el("button","lv",name);b.setAttribute("aria-pressed",k===level);
-  b.onclick=()=>{level=k;[...$("levels").children].forEach(x=>x.setAttribute("aria-pressed",x===b));save()};$("levels").appendChild(b)});
+  b.onclick=()=>{level=k;[...$("levels").children].forEach(x=>x.setAttribute("aria-pressed",x===b));ready()};$("levels").appendChild(b)});
  ready();$("home").hidden=false;$("game").hidden=true;scrollTo(0,0)}
-function ready(){$("go").disabled=!picked.size;$("go").textContent=picked.size?"Start ▶":"Pick a category above"}
+function ready(){$("go").disabled=!picked.size||!level;$("go").textContent=!picked.size?"Pick a category above":!level?"Now pick how hard":"Start ▶"}
 function score(){$("s").textContent="🔥 In a row: "+streak+"   🏆 Best: "+best}
 async function next(){
  const id=game;
