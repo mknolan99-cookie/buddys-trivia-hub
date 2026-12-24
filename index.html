@@ -112,6 +112,7 @@ async function next(){
   else{if(run)record();else dist[0]++;streak=0;pick.className="wrong";pick.textContent="✗ "+choice;$("m").textContent="Not this time. The answer is "+right+"."}
   save();score();$("sub").hidden=true;$("n").hidden=false};
  scrollTo(0,0)}
+fetch("questions.json").then(r=>r.json()).then(list=>{const have=new Set(Q.map(q=>q[2]));Q.push(...list.filter(q=>!have.has(q[2])))}).catch(()=>{});
 $("go").onclick=()=>{game++;busy=null;deck=mix(mine().filter(q=>!seen.has(q[2])));streak=0;$("home").hidden=true;$("game").hidden=false;score();next()};
 $("home2").onclick=home;$("n").onclick=next;home();
 </script></body></html>
